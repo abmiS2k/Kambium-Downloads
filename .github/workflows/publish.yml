@@ -1,0 +1,21 @@
+name: Kambium 0.20.0
+on:
+  push:
+    branches: [staging/v0.20.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and publish Kambium.dmg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          digest=583cd17f279e1eaa463463ee3d6b81bd6666845bcdd88e3d239a8f4567730946
+          echo "$digest  Kambium.dmg" | sha256sum -c -
+          printf '\nSHA-256 für Kambium.dmg · %s\n' "$digest" >> NOTES.md
+          gh release create v0.20.0 Kambium.dmg --target main --title "Kambium 0.20.0 für Apple Silicon" --notes-file NOTES.md
